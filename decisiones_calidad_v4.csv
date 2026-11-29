@@ -1,0 +1,99 @@
+﻿source_document_id,title,issue_type,recommended_action,decision,review_note,reason_from_audit
+wiki:en:484093,Vito Volterra,recorte_mayor_20pct,REVISAR_RECORTE,,V4: se aplica recorte habitual. Sección extensa de referencias y reseñas bibliográficas anotadas; los aportes científicos deben quedar descritos en la prosa principal.,apéndice: See also; línea 32
+wiki:en:45520029,The Maxwellians,recorte_mayor_20pct,REVISAR_RECORTE,,V4: reseñas en bibliografia; no se recuperan citas sin evidencia sustantiva de la fuente principal. Revision pendiente.,apéndice: Sources; línea 33
+wiki:en:31352141,Peter A. Loeb,recorte_mayor_20pct,REVISAR_RECORTE,,"V4: se aplica recorte habitual. Listado de publicaciones del matemático; puede servir como metadato bibliográfico, pero no como prosa para el embedding.",apéndice: See also; línea 13
+wiki:en:6901985,James Glimm,recorte_mayor_20pct,REVISAR_RECORTE,,"V4: se aplica recorte habitual. Publicaciones seleccionadas con títulos y datos de edición; útiles como metadatos de obras, no como contenido narrativo principal.",apéndice: See also; línea 11
+wiki:es:1618528,George Ellis,recorte_mayor_20pct,REVISAR_RECORTE,,"V4: se aplica recorte habitual. Véase también, libros, artículos y referencias bibliográficas de George Ellis; la descripción de su investigación precede al apéndice.",apéndice: Véase también; línea 12
+wiki:en:3543893,Cheonsang Yeolcha Bunyajido,recorte_mayor_20pct,REVISAR_RECORTE,,V4: recortar See also por tratar otra obra cientifica (Chiljeongsan).,apéndice: See also; línea 9
+wiki:en:4286622,Navya-Nyāya,recorte_mayor_20pct,REVISAR_RECORTE,,V4: se aplica recorte habitual. Enlaces y bibliografía académica sobre filosofía Nyaya; no hay nuevos párrafos de explicación.,apéndice: See also; línea 6
+wiki:en:11828715,Book of Optics,recorte_mayor_20pct,REVISAR_RECORTE,,V4: se aplica recorte habitual. Lista de artículos relacionados y ediciones/traducciones bibliográficas; el contenido sustantivo sobre las teorías y la influencia queda antes del corte.,apéndice: See also; línea 28
+wiki:es:1618845,Unus mundus,recorte_mayor_20pct,REVISAR_RECORTE,,"V4: eliminar SOLO final truncado ""Para Jung,""; la fuente congelada estaba incompleta. Requiere verificacion de relevancia.",apéndice: Véase también; línea 15
+wiki:en:42475403,Spherical wave transformation,recorte_mayor_20pct,REVISAR_RECORTE,,"V4: se aplica recorte habitual. Lista bibliográfica extensa de Primary sources y fuentes históricas, con artefactos de plantillas; almacenar la prosa científica del cuerpo, no las referencias completas.",apéndice: See also; línea 149
+wiki:en:3107845,Klee's measure problem,recorte_mayor_20pct,REVISAR_RECORTE,,V4: se aplica recorte habitual. Enlaces relacionados y referencias a trabajos; las cotas y la historia algorítmica están en el cuerpo conservado.,apéndice: See also; línea 17
+wiki:es:8832503,Ingrid del Carmen Montes González,recorte_mayor_20pct,REVISAR_RECORTE,,V4: se aplica recorte habitual. Referencias a artículos y publicaciones en Chemical & Engineering News; el cuerpo ya contiene apartado Publicaciones recientes.,apéndice: Véase también; línea 37
+wiki:en:3628502,Robert Evans (astronomer),recorte_mayor_20pct,PRESERVAR_APENDICE,,V4: recuperar SOLO las 5 lineas SN del apendice; NO conservar bibliografia evangelica.,apéndice: References:; línea 28
+wiki:en:84406237,Edgar Lederer,recorte_mayor_20pct,REVISAR_RECORTE,,"V4: se aplica recorte habitual. Sources y Footnotes: referencias a fuentes externas, sin cuerpo científico adicional.",apéndice: Sources; línea 22
+wiki:en:41701288,Pill of Immortality,recorte_mayor_20pct,REVISAR_RECORTE,,"V4: se aplica recorte habitual. Listado See also sobre elixires y alimentos mitológicos, sin información narrativa nueva del tema principal.",apéndice: See also; línea 9
+wiki:es:2215654,Astronomia nova,recorte_mayor_20pct,REVISAR_RECORTE,,"V4: se aplica recorte habitual. Enlace See also y bibliografía de Astronomia nova, sin desarrollo científico propio.",apéndice: Véase también; línea 6
+wiki:en:10772424,Pharmacy Museum of the University of Basel,recorte_mayor_20pct,REVISAR_RECORTE,,"V4: se aplica recorte habitual. Lista de museos, bibliografía y catálogos de exposiciones; no es narrativa del artículo.",apéndice: See also; línea 52
+wiki:en:46606054,Sitnikov problem,recorte_mayor_20pct,REVISAR_RECORTE,,V4: se aplica recorte habitual. Enlaces See also y cinco referencias bibliográficas; no se aprecia contenido expositivo nuevo.,apéndice: See also; línea 29
+wiki:es:1194937,J. M. E. McTaggart,recorte_mayor_20pct,REVISAR_RECORTE,,"V4: se aplica recorte habitual. Bibliografía selecta y fuentes secundarias; obras y años pueden extraerse como metadatos, pero no son cuerpo narrativo.",apéndice: Fuentes; línea 36
+wiki:en:75778959,Vākyakaraṇa,recorte_mayor_20pct,REVISAR_RECORTE,,"V4: se aplica recorte habitual. Lecturas adicionales, enlaces a edición y un comentario de su apéndice; es principalmente bibliografía de referencia.",apéndice: Additional reading; línea 11
+wiki:en:1301580,Adric,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:9302327,Amita Ramanujan,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:30557199,Atom (Ryan Choi),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:60797380,Beth Kane,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:2444903,Blockbuster (DC Comics),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:26262356,Blue Marvel,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:12504733,Centurius,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:es:1690861,Charlie Eppes,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: personaje ficticio
+wiki:en:1614892,Chemistro,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:4575564,Chief (DC Comics),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:6175547,Chunk (character),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:3416576,Comet Man,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:5544702,Controller (Marvel Comics),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:671967,Count Nefaria,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:2828966,Crimson Dynamo,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:7405641,Cyclotron (character),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:81827141,Daisuke Serizawa,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:1206881,De Selby,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:es:6547329,Diablo (cómic),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: supervillano ficticio
+wiki:en:3202802,Doctor Alchemy,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:5546782,Doctor Bong,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:315873,Doctor Octopus,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:2445229,Doctor Polaris,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:es:11565248,Dr. Matrix,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: personaje ficticio
+wiki:en:5070683,Dwayne Cleofis Wayne,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:563609,Elongated Man,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:47972968,Eobard Thawne,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:14482521,Firefly (Archie Comics),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:7481870,Gaal Dornick,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:1510811,Graviton (character),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:2703114,Grey Gargoyle,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:36544537,Helena G. Wells,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:60006120,Helga Jace,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:es:5436067,Hombre Ígneo,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: supervillano ficticio
+wiki:en:1601528,Human Bomb,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:es:10488160,Ian Malcolm (personaje),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: personaje ficticio
+wiki:en:3022559,Icicle (comics),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:6710957,Isbisa,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:2256172,Jack O'Lantern (Marvel Comics),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:es:27515,James Moriarty,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: personaje ficticio
+wiki:en:2524449,Key (character),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:734132,Klaw (character),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:1778264,Lady Octopus,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:2058776,Le Chiffre,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:5172002,Lena Luthor,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: comic book character
+wiki:en:19606180,Leonard Hofstadter,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:1307620,Liz Shaw,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:2020303,Martinex,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:6131243,Mendel Stromm,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:4889209,Mike Young (Neighbours),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:7908271,Mirage (Marvel Comics),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:62047,Mrs. Miniver's problem,relevancia_cientifica,CONSERVAR,,Problema matematico real; no confundir con personaje,heurística por texto: fictional character
+wiki:en:145362,Nyota Uhura,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:180437,Pavel Chekov,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:es:10745267,Profesor Milo,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: personaje ficticio
+wiki:es:2936411,Profesor Pyg,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: personaje ficticio
+wiki:en:859356,Professor Calculus,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:19617684,Raj Koothrappali,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:4453308,Ravage (Marvel Comics),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:es:430629,Rebecca Chambers,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: personaje ficticio
+wiki:en:6286802,Sam Beckett,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:690212,Samantha Carter,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:1081632,Sasquatch (comics),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:8020533,Scorcher (character),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:398166,Sebastian Shaw (character),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:61972444,Seth Brundle,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:97368,Seven of Nine,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:es:1186280,Severus Snape,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: personaje ficticio
+wiki:en:6200947,Slyde,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:412488,Starman (Ted Knight),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:6319281,Steven Matheson,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:4306068,Thunderball (character),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:en:23910367,Tin-Tin Kyrano,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:168977,Trillian (character),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:61004730,Victoria October,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:6472055,Will Magnus,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: fictional character
+wiki:en:5545113,Will o' the Wisp (comics),relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: Fictional character
+wiki:es:1118260,Winifred Burkle,relevancia_cientifica,EXCLUIR,,Posible personaje ficticio; validar por texto y relevancia,heurística por texto: personaje ficticio
