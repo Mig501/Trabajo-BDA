@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from bisect import bisect_right
 from collections import Counter, defaultdict
+from functools import lru_cache
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -207,6 +208,307 @@ def fixed_chunk_original_text(text: str, tokenizer: Any, budget: int = BUDGET,
     return result
 
 
+
+def repaired_fixed_chunks(text: str, tokenizer: Any,
+                          budget: int = BUDGET, prefix: str = PASSAGE_PREFIX
+                          ) -> tuple[list[tuple[str, int]], bool]:
+    """Mantiene el corte original cuando ya cumple el baseline.
+
+    Solo ante un chunk interior de 255 (o similar), busca cortes alternativos
+    cercanos entre chunks adyacentes. Cada fragmento resultante se retokeniza
+    con prefijo y especiales. No añade, suprime ni solapa ningún carácter.
+    Si no encuentra una solución EXACTA, aborta sin insertar el documento.
+    """
+    parts = fixed_chunk_original_text(text, tokenizer, budget, prefix)
+    if all(n == budget for _, n in parts[:-1]):
+        return parts, False
+
+    changed = False
+    rounds = 0
+    while True:
+        bad = next((i for i, (_, n) in enumerate(parts[:-1]) if n != budget), None)
+        if bad is None:
+            break
+        rounds += 1
+        if rounds > 30:
+            raise RuntimeError('No converge la corrección de límites')
+
+        bounds = [0]
+        for chunk, _ in parts:
+            bounds.append(bounds[-1] + len(chunk))
+        if bounds[-1] != len(text):
+            raise AssertionError('Offsets incongruentes en reparación')
+
+        # Ventanas pequeñas primero, para no alterar innecesariamente los
+        # demás límites; expandir de forma acotada si hace falta.
+        windows = []
+        for before, after in ((1,1),(1,2),(2,2),(2,3),(3,3),(3,5)):
+            a = max(0, bad - before)
+            b = min(len(parts), bad + after + 1)
+            if b - a >= 2 and (a,b) not in windows:
+                windows.append((a,b))
+        repaired = None
+        repair_span = None
+        for a,b in windows:
+            for radius in (48, 128, 320):
+                replacement = _search_exact_partition(
+                    text, tokenizer, bounds, a, b, radius, budget, prefix
+                )
+                if replacement is not None:
+                    trial = parts[:a] + replacement + parts[b:]
+                    # No aceptar una solución que no solucione el problema
+                    # original o que introduzca otro chunk interior corto
+                    # en la ventana (el último global puede ser más corto).
+                    if (trial[bad][1] == budget and
+                        all(n == budget for _, n in trial[a:min(b,len(trial)-1)])):
+                        repaired = trial
+                        repair_span = (a,b)
+                        break
+            if repaired is not None:
+                break
+        if repaired is None:
+            # Reparación ampliada (solo para casos excepcionales). La búsqueda
+            # por haz puede cambiar fronteras más lejanas que la reparación
+            # local, pero mantiene intactos TODOS los caracteres del texto.
+            extended, diagnostics = _global_strict_partition(text, tokenizer,
+                                                               budget, prefix)
+            if extended is not None:
+                return extended, True
+            raise RuntimeError(
+                f'No se encontró partición exacta para chunk interior {bad}. '
+                f'Diagnóstico global: {diagnostics}. No modificar la BD.'
+            )
+        parts = repaired
+        changed = True
+        if ''.join(chunk for chunk, _ in parts) != text:
+            raise AssertionError(f'Pérdida de texto tras reparar {repair_span}')
+
+    if ''.join(chunk for chunk, _ in parts) != text:
+        raise AssertionError('Se ha perdido o duplicado texto')
+    if not all(n == budget for _,n in parts[:-1]):
+        raise AssertionError('Hay chunks interiores cortos tras reparar')
+    if not all(0 < n <= budget and n == exact_token_count(tokenizer, t, prefix)
+               for t,n in parts):
+        raise AssertionError('Tokens declarados no coinciden con la retokenización')
+    return parts, changed
+
+
+def _search_exact_partition(text: str, tokenizer: Any, bounds: list[int],
+                            a: int, b: int, radius: int,
+                            budget: int, prefix: str
+                            ) -> list[tuple[str,int]] | None:
+    """Redistribución local, manteniendo fijos los extremos [a,b].
+
+    Las fronteras se buscan por caracteres *del texto original*; se exige
+    256 tokens reales a todo fragmento que NO sea el último del documento.
+    El DFS con memoización permite mover dos o más fronteras conjuntamente.
+    """
+    start_fixed, end_fixed = bounds[a], bounds[b]
+    total_parts = b - a
+    @lru_cache(maxsize=40000)
+    def tokens(left: int, right: int) -> int:
+        return exact_token_count(tokenizer, text[left:right], prefix)
+
+    @lru_cache(maxsize=10000)
+    def solve(j: int, left: int) -> tuple[tuple[int,int], ...] | None:
+        # j: índice local de la próxima parte
+        last = j == total_parts - 1
+        global_last = b == len(bounds) - 1
+        if last:
+            n = tokens(left, end_fixed)
+            if 0 < n <= budget and (global_last or n == budget) and text[left:end_fixed].strip():
+                return ((end_fixed,n),)
+            return None
+
+        expected_end = bounds[a+j+1]
+        lo = max(left + 1, expected_end - radius)
+        hi = min(end_fixed - (total_parts - j - 1), expected_end + radius)
+        if lo > hi:
+            return None
+        possible = []
+        for right in range(lo, hi + 1):
+            if text[left:right].strip() and tokens(left,right) == budget:
+                # Preferir las fronteras originales; ante empate, caracteres
+                # de separación y no cortes dentro de una palabra.
+                at_break = (right == len(text) or text[right:right+1].isspace()
+                            or text[right-1:right].isspace())
+                possible.append((abs(right-expected_end), not at_break, right))
+        possible.sort()
+        # Como el radio es pequeño, es suficiente explorar las fronteras
+        # cercanas en primer lugar. No limitar a una sola: habrá empates.
+        for _, _, right in possible[:32]:
+            continuation = solve(j+1,right)
+            if continuation is not None:
+                return ((right,budget),) + continuation
+        return None
+
+    solution = solve(0,start_fixed)
+    if solution is None:
+        return None
+    rebuilt = []
+    left = start_fixed
+    for end, tok_count in solution:
+        rebuilt.append((text[left:end], tok_count))
+        left = end
+    assert left == end_fixed
+    return rebuilt
+
+
+
+def _global_strict_partition(text: str, tokenizer: Any,
+                             budget: int = BUDGET, prefix: str = PASSAGE_PREFIX
+                             ) -> tuple[list[tuple[str,int]] | None, str]:
+    """Búsqueda excepcional de límites fijos exactos sobre texto ORIGINAL.
+
+    No se llama en documentos válidos. Explora varios cortes posibles en los
+    bordes de los tokens y hace backtracking acotado (beam search), permitiendo
+    desplazamientos que exceden el radio de 320 caracteres del buscador local.
+
+    En cualquier solución: cada chunk interior tiene 256 tokens reales,
+    el último <=256, y concatenación exactamente igual al documento.
+    En caso de no hallar solución, se informa en vez de falsear el baseline.
+    """
+    overhead = exact_token_count(tokenizer, '', prefix)
+    desired = budget - overhead
+    if desired < 1:
+        return None, 'el prefijo ocupa todo el presupuesto'
+
+    # Cache de tokenización de ventanas; evita usar el codificador de embeddings.
+    @lru_cache(maxsize=40000)
+    def count(left: int, right: int) -> int:
+        return exact_token_count(tokenizer, text[left:right], prefix)
+
+    @lru_cache(maxsize=6000)
+    def next_bounds(start: int) -> tuple[int, ...]:
+        remaining = text[start:]
+        # Leemos solo ~300 tokens: suficiente para proponer el siguiente corte.
+        encoded = tokenizer(remaining, add_special_tokens=False,
+                            truncation=True, max_length=max(300,desired+36),
+                            return_offsets_mapping=True, verbose=False)
+        offsets = encoded['offset_mapping']
+        if len(offsets) < desired - 18:
+            return ()
+        lo_ix=max(0,desired-22)
+        hi_ix=min(len(offsets),desired+23)
+        candidates=set()
+        for ix in range(lo_ix,hi_ix):
+            begin,end=offsets[ix]
+            for k in (begin,end):
+                for shift in (-12,-8,-4,-2,-1,0,1,2,4,8,12):
+                    e=start+int(k)+shift
+                    if start < e < len(text):
+                        candidates.add(e)
+        # Filtro estricto. Evita un chunk de solo espacios.
+        exact=[e for e in sorted(candidates)
+               if text[start:e].strip() and count(start,e)==budget]
+        if not exact:
+            return ()
+        center=start+int(offsets[min(desired-1,len(offsets)-1)][1])
+        # Diversidad: cortes próximos, bordes de palabras y extremos del plateau.
+        ranked=sorted(exact,key=lambda e:(
+            0 if text[e-1:e].isspace() or text[e:e+1].isspace() else 1,
+            abs(e-center), e))
+        chosen=[]
+        for e in (min(exact),max(exact),*ranked[:24]):
+            if e not in chosen:
+                chosen.append(e)
+        return tuple(chosen[:24])
+
+    # Un límite de recursos evita bloquear el preflight indefinidamente.
+    # Si el algoritmo no encuentra solución, devuelve diagnóstico.
+    last_reason='sin alternativas exactas'
+    for beam_width in (12,36):
+        states=[(0.0,0,())]  # (coste, offset de texto, límites)
+        max_steps=max(2, len(text)//max(1,desired//4)+10)
+        for step in range(max_steps):
+            solved=[]
+            pending=[]
+            for score,start,bounds in states:
+                n_remaining=count(start,len(text))
+                if 0 < n_remaining <= budget and text[start:].strip():
+                    pieces=[]
+                    prev=0
+                    for end in bounds:
+                        pieces.append((text[prev:end],budget))
+                        prev=end
+                    pieces.append((text[start:],n_remaining))
+                    if (''.join(t for t,_ in pieces)==text and
+                        all(n==budget for _,n in pieces[:-1]) and
+                        all(0<n<=budget for _,n in pieces)):
+                        solved.append((score,pieces))
+                    continue
+                if start >= len(text) or not text[start:].strip():
+                    continue
+                ends=next_bounds(start)
+                if not ends:
+                    last_reason=f'sin corte de {budget} tokens desde offset {start} (paso {step})'
+                for end in ends:
+                    # penalizar los cortes en mitad de una palabra; nunca
+                    # rechazar esas opciones por ser necesarias a veces.
+                    inside_word=(text[end-1:end].isalnum() and text[end:end+1].isalnum())
+                    penalty=2.0 if inside_word else 0.0
+                    pending.append((score+penalty+0.001*abs(end-start-1000),
+                                    end,bounds+(end,)))
+            if solved:
+                solved.sort(key=lambda x:x[0])
+                return solved[0][1],f'beam={beam_width}; pasos={step}'
+            if not pending:
+                break
+            pending.sort(key=lambda x:(x[0],x[1]))
+            distinct=set()
+            states=[]
+            for st in pending:
+                if st[1] not in distinct:
+                    states.append(st)
+                    distinct.add(st[1])
+                    if len(states)>=beam_width:
+                        break
+    return None,last_reason
+
+def run_chunking_preflight(chosen: list[dict[str,Any]], out: Path,
+                           progress_every: int, sha256: str) -> int:
+    """Auditoría de TODO el corpus, sin BD y sin generar embeddings."""
+    from sentence_transformers import SentenceTransformer
+    from collections import Counter
+    t0 = time.perf_counter()
+    model = SentenceTransformer(MODEL_NAME)
+    tokenizer = model.tokenizer
+    if not getattr(tokenizer, 'is_fast', False):
+        raise RuntimeError('Se requiere tokenizador rápido con offsets')
+    metrics = Counter()
+    failures: list[dict[str, str]] = []
+    for i, d in enumerate(chosen,1):
+        try:
+            parts, repaired = repaired_fixed_chunks(d['text'], tokenizer)
+            metrics['documents_valid'] += 1
+            metrics['chunks_valid'] += len(parts)
+            metrics['documents_repaired'] += int(repaired)
+            metrics[f'documents_{d["language"]}'] += 1
+            metrics[f'chunks_{d["language"]}'] += len(parts)
+        except Exception as exc:
+            failures.append({'document_id':d['document_id'], 'error':str(exc)})
+        if progress_every and i % progress_every == 0:
+            print(f'PREFLIGHT {i}/{len(chosen)} | válidos={metrics["documents_valid"]}, '
+                  f'reparados={metrics["documents_repaired"]}, errores={len(failures)}',flush=True)
+    out.mkdir(parents=True,exist_ok=True)
+    report = {
+        'status':'OK' if not failures else 'ERROR',
+        'mode':'preflight', 'input_sha256':sha256,
+        'documents_selected':len(chosen), 'metrics':dict(metrics),
+        'failures':failures, 'seconds_total':round(time.perf_counter()-t0,3),
+        'note':'Sin acceso a PostgreSQL y sin computar embeddings; '
+               'se ha comprobado el texto reconstruido y cada token real.'
+    }
+    outfile=out/'preflight_chunking_full.json'
+    outfile.write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+    print('PREFLIGHT:',report['status'], '| docs:',metrics['documents_valid'],
+          '| chunks:',metrics['chunks_valid'], '| reparados:',metrics['documents_repaired'],
+          '| errores:',len(failures),'\nInforme:',outfile,flush=True)
+    if failures:
+        for x in failures[:10]:
+            print('ERROR:',x['document_id'],x['error'][:180],flush=True)
+    return 0 if not failures else 2
+
 def embed_vectors(model: Any, texts: list[str], batch_size: int) -> list[str]:
     import numpy as np
     passages = [PASSAGE_PREFIX + t for t in texts]
@@ -365,8 +667,10 @@ def derive_report(conn: Any, chosen: list[dict[str, Any]], counters: Counter,
 def main() -> int:
     p = argparse.ArgumentParser(description='Lab8: ingesta E5 baseline idempotente y mediciones')
     p.add_argument('--corpus', type=Path, default=Path('data/lab8/preparacion_v2/documentos_lab8.jsonl'))
-    p.add_argument('--mode', choices=('sample','full'), default='sample')
+    p.add_argument('--mode', choices=('sample','full','preflight'), default='sample')
     p.add_argument('--sample-size', type=int, default=240)
+    p.add_argument('--only-document', type=str, default=None,
+                   help='Solo para --mode preflight: auditar un único document_id')
     p.add_argument('--seed', type=int, default=42)
     p.add_argument('--batch-size', type=int, default=32)
     p.add_argument('--out', type=Path, default=Path('results/lab8/ingesta'))
@@ -374,6 +678,8 @@ def main() -> int:
     args = p.parse_args()
     if args.batch_size <= 0:
         p.error('--batch-size debe ser positivo')
+    if args.only_document and args.mode != 'preflight':
+        p.error('--only-document solo se admite con --mode preflight')
     if args.mode == 'full':
         print('AVISO: ingesta completa. Asegúrate de haber VALIDADO y CONGELADO la limpieza del corpus.')
 
@@ -388,6 +694,10 @@ def main() -> int:
     docs = load_documents(args.corpus)
     source_sha = sha256_file(args.corpus)
     chosen = balanced_sample(docs, args.sample_size, args.seed) if args.mode == 'sample' else sorted(docs, key=lambda d:d['document_id'])
+    if args.only_document:
+        chosen = [d for d in chosen if d['document_id']==args.only_document]
+        if not chosen:
+            raise ValueError(f'No existe --only-document={args.only_document} en el corpus')
     groups = Counter(d['language'] for d in chosen)
     print(f'Modo: {args.mode} | documentos seleccionados: {len(chosen)} | idiomas: {dict(groups)}')
     print('Corpus SHA256:', source_sha)
@@ -395,6 +705,8 @@ def main() -> int:
         print('NOTA: muestra proporcional construida desde TODO el corpus (no usar la antigua muestra 40/40).')
 
     os.makedirs(args.out, exist_ok=True)
+    if args.mode == 'preflight':
+        return run_chunking_preflight(chosen, args.out, max(1,args.progress_every), source_sha)
     counters = Counter()
     model = None
     started = datetime.now(timezone.utc).isoformat()
@@ -446,7 +758,9 @@ def main() -> int:
                     raise RuntimeError('Tokenizador E5 no es FAST, no admite offsets de texto')
                 timing['model_load'] += time.perf_counter() - started_load
             tick = time.perf_counter()
-            parts = fixed_chunk_original_text(d['text'], model.tokenizer)
+            parts, repaired = repaired_fixed_chunks(d['text'], model.tokenizer)
+            if repaired:
+                print(f'Chunking: fronteras corregidas en {ident}; texto intacto y tokens reales=256',flush=True)
             incomplete = [(i, n) for i, (_, n) in enumerate(parts[:-1]) if n != BUDGET]
             if incomplete:
                 raise RuntimeError(
