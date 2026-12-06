@@ -36,13 +36,42 @@ if __name__=='__main__':
             result['gold_document_id']=gold_id
             result['gold_document_present']=present
             result['gold_doc_retrieved']=gold_id in {s['document_id'] for s in result['sources']}
+            audit=result['citations']
+            cited_ids=audit['cited_document_ids']
+            result['cited_ids_exist_in_db']=all(
+                db.execute('SELECT EXISTS(SELECT 1 FROM documents WHERE document_id=%s)',(did,)).fetchone()[0]
+                for did in cited_ids)
+            result['gold_doc_cited']=gold_id in cited_ids
+            result['generation_ok']=bool(result['answer'].strip()) and (
+                result.get('abstained_without_llm',False) or
+                result.get('llm',{}).get('generation_ok',False))
+            result['citation_structure_ok']=bool(result['generation_ok'] and
+                not audit['invented_numbers'] and result['cited_ids_exist_in_db'] and
+                (cited_ids or audit['abstention_detected']))
             findings.append(result)
-            print('RESPUESTA:',result['answer'][:650],flush=True)
+            print('RESPUESTA:',result['answer'][:650] or '[VACÍA]',flush=True)
+            print('GENERACIÓN:',result['generation_ok'],
+                  '| finish:',result.get('llm',{}).get('finish_reason'),
+                  '| citas válidas sintácticamente:',result['citation_structure_ok'],
+                  '| ref citada:',result['gold_doc_cited'],flush=True)
             print('CITAS:',result['citations']['cited_document_ids'],
                   '| ref en contexto:',result['gold_doc_retrieved'],'| inventadas:',result['citations']['invented_numbers'])
+    generation_ok=sum(r['generation_ok'] for r in findings)
+    citation_ok=sum(r['citation_structure_ok'] for r in findings)
+    technical_ok=generation_ok==citation_ok==len(findings)
+    summary={'generation_ok':generation_ok,'citation_structure_ok':citation_ok,
+             'gold_doc_retrieved':sum(r['gold_doc_retrieved'] for r in findings),
+             'gold_doc_cited':sum(r['gold_doc_cited'] for r in findings),
+             'abstentions':sum(r['citations']['abstention_detected'] for r in findings),
+             'cases':len(findings)}
+    status='PENDIENTE_REVISION_MANUAL' if technical_ok else 'FALLO_VALIDACION_TECNICA'
     path=Path(a.out);path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps({'created_utc':datetime.now(timezone.utc).isoformat(),
                                 'model':findings[0].get('llm',{}).get('model'),
-                                'backend':a.backend,'mode':a.mode,'results':findings},
+                                'backend':a.backend,'mode':a.mode,'status':status,
+                                'summary':summary,'results':findings},
                                 ensure_ascii=False,indent=2,default=str),encoding='utf-8')
-    print('ESTADO: PRUEBA COMPLETADA | revisar manualmente soporte de citas |',path)
+    print('RESUMEN:',summary)
+    print('ESTADO:',status,'| revisar manualmente respuestas y soporte de citas |',path)
+    if not technical_ok:
+        raise SystemExit(1)

@@ -95,8 +95,16 @@ def generate(messages, *, base_url=None, model=None, api_key=None, timeout=180):
     model=model or os.environ.get('RAG_LLM_MODEL','qwen3.5:4b')
     key=api_key or os.environ.get('RAG_LLM_API_KEY','ollama')
     url=base+'/chat/completions'
-    data=json.dumps({'model':model, 'messages':messages, 'temperature':0,
-                     'stream':False}).encode('utf-8')
+    max_tokens=int(os.environ.get('RAG_LLM_MAX_TOKENS','512'))
+    if max_tokens <= 0:
+        raise ValueError('RAG_LLM_MAX_TOKENS debe ser positivo')
+    request_body={'model':model,'messages':messages,'temperature':0,
+                  'stream':False,'max_tokens':max_tokens}
+    # Configurable para conservar compatibilidad con otros proveedores.
+    effort=os.environ.get('RAG_LLM_REASONING_EFFORT','').strip()
+    if effort:
+        request_body['reasoning_effort']=effort
+    data=json.dumps(request_body).encode('utf-8')
     req=urllib.request.Request(url,method='POST',data=data,
                                headers={'Content-Type':'application/json','Authorization':'Bearer '+key})
     tic=time.perf_counter()
@@ -105,9 +113,20 @@ def generate(messages, *, base_url=None, model=None, api_key=None, timeout=180):
             payload=json.load(response)
     except (urllib.error.HTTPError,urllib.error.URLError,TimeoutError) as exc:
         raise RuntimeError(f'No responde el LLM en {base} con modelo {model!r}: {exc}') from exc
-    msg=payload['choices'][0]['message']
-    return {'text':msg.get('content') or '',
-            'finish_reason':payload['choices'][0].get('finish_reason'),
+    choice=payload['choices'][0]
+    msg=choice['message']
+    text=msg.get('content') or ''
+    if not isinstance(text,str):
+        raise RuntimeError('El proveedor no devolvió content como texto')
+    text=text.strip()
+    finish=choice.get('finish_reason')
+    reasoning=msg.get('reasoning_content') or msg.get('reasoning') or msg.get('thinking') or ''
+    # El razonamiento nunca se utiliza como respuesta ni se guarda como texto.
+    return {'text':text, 'finish_reason':finish,
+            'generation_ok':bool(text) and finish=='stop',
+            'reasoning_chars':len(reasoning) if isinstance(reasoning,str) else None,
+            'requested_reasoning_effort':effort or None,
+            'requested_max_tokens':max_tokens,
             'usage':payload.get('usage',{}), 'latency_s':round(time.perf_counter()-tic,3),
             'model':model,'provider_url':base}
 
@@ -128,6 +147,7 @@ def answer(conn,question,*,k=10,filters=None,mode='hybrid',vector_backend='exact
                 'latency_s':round(time.perf_counter()-tic,3)}
     response=generate(build_messages(question,context),base_url=base_url,model=model)
     return {'question':question,'answer':response['text'],'sources':sources,
-            'citations':check_citations(response['text'],sources),'retrieval_count':retrieved['count'],
+            'citations':check_citations(response['text'],sources),
+            'generation_ok':response['generation_ok'],'retrieval_count':retrieved['count'],
             'retrieval_latency_ms':retrieved['latency_ms'],'n_discarded':discarded,
             'llm':response,'latency_s':round(time.perf_counter()-tic,3)}
