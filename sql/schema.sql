@@ -176,6 +176,10 @@ COMMENT ON COLUMN documents.citizenship IS 'Ciudadanía de una PERSONA; no debe 
 COMMENT ON COLUMN chunks.chunk_text IS 'Texto literal del documento SIN prefijo passage:; usado por FTS y LLM.';
 COMMENT ON COLUMN chunks.input_token_count IS 'Tokens efectivamente enviados al modelo, incluidos passage: y especiales.';
 COMMENT ON COLUMN chunks.embedding IS 'Embedding de multilingual-e5-base: 768 componentes, L2 normalizado.';
+-- Lab 9: búsqueda textual indexada por idioma (columna generada arriba).
+CREATE INDEX IF NOT EXISTS chunks_search_vector_gin_lab9
+    ON public.chunks USING gin (search_vector);
+
 COMMENT ON COLUMN chunks.search_vector IS 'FTS derivado del texto sin prefijo; spanish/english según idioma del chunk.';
 COMMENT ON TABLE scientific_events IS 'Fechas y países ligados a eventos y evidencia; no atribuir un año arbitrario al artículo.';
 
