@@ -157,7 +157,7 @@ def merge_prior(old_rows, current, questions, old_contexts, metadata, eligibilit
             raise ValueError(f'Juicio no válido en {key}: {old["relevant"]!r}')
         q=questions.get(qid)
         if (q is None or old['query'] != q['query'] or
-                (qid in old_contexts and old_contexts[qid]!=question_context(q)) or
+                (qid in old_contexts and {k:v for k,v in old_contexts[qid].items() if k != 'cross_lingual'} != {k:v for k,v in question_context(q).items() if k != 'cross_lingual'}) or
                 did not in eligibility.get(qid,set())):
             archived+=1; continue
         if key not in current:
