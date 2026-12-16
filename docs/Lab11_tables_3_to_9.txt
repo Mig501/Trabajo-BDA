@@ -1,0 +1,121 @@
+ADVANCED DATABASES — LAB 11
+Baseline evaluation and generation checks
+University of León | Physics, mathematics, chemistry and astronomy RAG
+
+2. BASELINE EVALUATION
+
+The reference corpus contains 6,989 documents and 50,257 baseline chunks. The frozen-version candidate golden set contains 50 answerable questions (25 ES, 25 EN), 5 unanswerable questions and 259 relevance judgments (54 positive, 205 negative). There are 11 cross-lingual questions and 25 questions with filters, including one language-only filter; 24 filters are computable beyond language. Cross-lingual and filtered groups overlap.
+
+The baseline uses intfloat/multilingual-e5-base (768 dimensions), fixed chunks of up to 256 tokens including prefix and special tokens, no overlap, cosine distance and exact vector search. All original filters are retained. The evaluator counts distinct document IDs, expands retrieval as needed to obtain up to ten documents, and includes zero-result questions. Precision@5 always divides by five. Source@10 indicates whether the known source document was retrieved, not recall of all relevant documents. The evaluator recorded plans in explain.txt and the experiment configuration in config.txt. The recorded exact vector plans do not use the HNSW embedding index; a separate natural-plan control does. All 150 question-mode top-five rankings matched the pool; no unjudged document occurred in those top-five rankings. Unjudged documents outside the judged depth are not assumed to be genuinely irrelevant.
+
+TABLE 3 — Exact vector baseline by group
+
+| Group | N | Hit@5 | Precision@5 | MRR@5 | Source@10 |
+| --- | --- | --- | --- | --- | --- |
+| Cross-lingual | 11 | 0.5455 | 0.1091 | 0.3712 | 0.7273 |
+| Filtered | 25 | 0.7600 | 0.1520 | 0.6933 | 0.8400 |
+| Neither | 24 | 0.9167 | 0.2000 | 0.7674 | 0.8750 |
+| Whole golden set | 50 | 0.8400 | 0.1760 | 0.7200 | 0.8600 |
+
+Interpretation (section 2.1): at least one judged relevant document appears in 42/50 questions. The first result is relevant in 32/50. The 44 relevant positions among 250 possible positions give Precision@5 = 0.176. Only 54 known positive question-document pairs exist, so the maximum observable precision under these judgments is 54/250 = 0.216. Cross-lingual Hit@5 (6/11) is lower than the whole set (42/50); filtered questions achieve 19/25, and the group with neither condition achieves 22/24. These groups are overlapping and small; their differences do not isolate the causal effect of language or filtering.
+
+Sanity check (section 2.2): PASS. Vector Source@10 = 43/50 = 0.86, above the required 0.50 threshold. No corrective diagnosis or change to the golden set was required. A separate consistency check confirmed Hit@5 >= Source@5 (0.84 >= 0.80). Manual checks on Q1, Q2 and Q25 agree with the program output. Q25 has four eligible documents, so Precision@5 remains 1/5, not 1/4.
+
+3. COMPARISON OF SEARCH MODES
+
+TABLE 4 — Metrics by mode and group (exact retrieval)
+
+| Mode | Group | N | Hit@5 | Precision@5 | MRR@5 | Source@10 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Vector | Cross-lingual | 11 | 0.5455 | 0.1091 | 0.3712 | 0.7273 |
+| Vector | Filtered | 25 | 0.7600 | 0.1520 | 0.6933 | 0.8400 |
+| Vector | Neither | 24 | 0.9167 | 0.2000 | 0.7674 | 0.8750 |
+| Vector | Whole golden set | 50 | 0.8400 | 0.1760 | 0.7200 | 0.8600 |
+| FTS | Cross-lingual | 11 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+| FTS | Filtered | 25 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+| FTS | Neither | 24 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+| FTS | Whole golden set | 50 | 0.0000 | 0.0000 | 0.0000 | 0.0000 |
+| Hybrid | Cross-lingual | 11 | 0.5455 | 0.1091 | 0.3712 | 0.7273 |
+| Hybrid | Filtered | 25 | 0.7600 | 0.1520 | 0.6933 | 0.8400 |
+| Hybrid | Neither | 24 | 0.9167 | 0.2000 | 0.7674 | 0.8750 |
+| Hybrid | Whole golden set | 50 | 0.8400 | 0.1760 | 0.7200 | 0.8600 |
+
+TABLE 5 — Pairwise comparison of Hit@5 outcomes
+
+| Mode pair (first / second) | Both succeed | First only | Second only | Both fail |
+| --- | --- | --- | --- | --- |
+| Vector / FTS | 0 | 42 | 0 | 8 |
+| Vector / hybrid | 42 | 0 | 0 | 8 |
+| FTS / hybrid | 0 | 0 | 42 | 8 |
+
+Question IDs (for all three comparisons):
+- Set A (vector and hybrid succeed, FTS fails; 42): Q2, Q3, Q4, Q5, Q6, Q9, Q10, Q12, Q13, Q14, Q15, Q16, Q17, Q18, Q20, Q21, Q22, Q23, Q24, Q25, Q28, Q29, Q30, Q31, Q32, Q33, Q34, Q36, Q37, Q38, Q39, Q40, Q41, Q42, Q43, Q44, Q45, Q46, Q47, Q48, Q49, Q50.
+- Set B (all three fail; 8): Q1, Q7, Q8, Q11, Q19, Q26, Q27, Q35.
+Vector / FTS: first only = A; both fail = B; other categories empty.
+Vector / hybrid: both succeed = A; both fail = B; other categories empty.
+FTS / hybrid: second only = A; both fail = B; other categories empty.
+
+TABLE 6 — Insufficient results and first relevant result
+
+| Mode | Questions returning fewer than 5 distinct documents | Questions returning no documents | First relevant at position 1 |
+| --- | --- | --- | --- |
+| Vector | 1 (Q25) | 0 | 32 |
+| FTS | 50 (all) | 50 (all) | 0 |
+| Hybrid | 1 (Q25) | 0 | 32 |
+
+Interpretation (section 3.1): vector and hybrid have identical measured quality, not merely a small difference. Strict FTS returned no candidates for any question: the full natural-language query is processed as a conjunction of lexemes, including many terms absent from the source and metadata descriptions embedded in question wording. Hybrid RRF therefore has no lexical contribution. The earlier Lab 6 bilingual experiment also raised the issue of language mismatch in lexical retrieval and possible same-language preference in embeddings; the present results are consistent with that qualitative observation, but the corpora and evaluation protocols differ. Exact historical Lab 6 numeric results are not available in the evidence used for this document, so no numerical comparison is asserted. For the reference RAG pipeline we select exact vector retrieval. No latency advantage is claimed without comparable measurements. Relaxed lexical policies may be tested in subsequent experiments, but are not substituted into the frozen baseline.
+
+TABLE 7 — Detailed retrieval failure analysis (section 3.2)
+
+| Question | Type | Modes that fail Hit@5 | Source rank (V / FTS / H) | What is returned instead | Evidence and explanation |
+| --- | --- | --- | --- | --- | --- |
+| Q1 | Monolingual; unfiltered | V, FTS, H | 114 / — / 114 | Historia de la electroquímica, Johann Wilhelm Hittorf, Jürgen Ehlers, Jacob Frenkel, Benjamín Scharifker | Martin Pope (wiki:es:10053927) chunk 2 explicitly separates carrier generation and transport, but ranks 165 among chunks. Five query lexemes absent in source (creacion, desplaz, independient, pod, ser); 0/6 chunks match strict FTS. Semantic competition with charge transport is plausible. |
+| Q11 | ES→EN; filtered (mathematics, 1000–1999 words) | V, FTS, H | 7 / — / 7 | Hermann Grassmann, Número de Erdős, Louis de Branges de Bourcia, Teorema de Minkowski, Alexander Grothendieck | Diophantine set (wiki:en:101700), chunk 6 at chunk rank 7, contains Fibonacci numbers. 26 source-configuration query lexemes absent; 0/9 match. Unfiltered source rank 35, filtered 7; filter does not exclude it. Same-language preference is plausible, not isolated. |
+| Q7 | EN→ES; filtered (physics) | V, FTS, H | 708 / — / 708 | Dirac structure, Many-worlds interpretation, Andrew Strominger, Émilie du Châtelet, Loup Verlet | Román Orús (wiki:es:10292134) chunk 2 contains matrix models and vector spaces for syntax, but ranks 2108 among chunks. 17 absent lexemes; 0/6 match. Rank 2652 without filter, 708 with filter. Topic competition and dilution in a multidisciplinary chunk are hypotheses. |
+| Q27 | Monolingual; filtered (Unsolved problems in astronomy) | V, FTS, H | 9 / — / 9 | Transient lunar phenomenon, Photon underproduction crisis, Fast radio burst, IPTF14hls, Tabby's Star | Wow! signal (wiki:en:1211349) contains H. Paul Shuch's 1995 observations; first retrieved source chunk (8, rank 11) describes a different Green Bank search in 2022. Four lexemes absent; 0/14 match. Rank 151 without filter, 9 with filter. |
+| Q25 | Monolingual; filtered (Teorías químicas, 1000–1999 words) | FTS only | 1 / — / 1 | FTS returns nothing; V/H return Arrhenius followed by Brønsted-Lowry, TRePEV and Lewis | Teoría ácido-base de Arrhenius (wiki:es:10886514) ranks first with and without filters; source chunk 2 supplies van't Hoff and Ostwald. Nine absent lexemes; 0/7 match. Only four eligible documents (43 chunks). |
+
+The expanded rankings preserve the recorded top-ten results. The dash means no FTS result, not a rank of zero. All source documents satisfy their filters. These observations support the proposed explanations but do not prove a single cause of the vector failures. No questions or relevance judgments were changed because of retrieval performance.
+
+4. GENERATION CHECK
+
+Selection fixed before generation: Q1, Q4, Q7, Q11, Q21, Q25, Q27, Q28, Q30 and Q44 (four cross-lingual, five filtered, five ES and five EN); plus U1–U5. This is a diagnostic sample, not a random sample. The original answers.json records 15 successful calls, ten chunks per call, exact vector retrieval, candidate_k=50, context budget 14,000 characters, per-chunk maximum 2,500 characters, qwen3.5:4b, temperature 0, maximum 512 output tokens, reasoning_effort=none and no explicit seed. The builder's character counter excludes join separators; it is not a token budget. The fixed abstention is “No encuentro información suficiente en las fuentes.”
+
+Automatic citation check: zero invented citation numbers; 15 uncited sentences according to the original heuristic. The manual check used the original cited chunks, not outside knowledge, and assigned zero to uncited units. List numbering was not treated as separate sentences. There are 20 units in seven non-exact-abstaining answerable responses, of which six contain a citation, five are supported and fourteen lack a citation. One cited unit (Q30, sentence 2) is not fully supported. Faithfulness = 5/20 = 0.25 (25%). This is a small diagnostic sample, not an accurate estimate of general faithfulness. Excluding mixed abstentions Q11 and Q21 gives 4/10 = 0.40, a sensitivity check only. Exact abstention is the primary computational definition, while effective abstention is a separately recorded human judgment. No response was regenerated after judgment. Q30's manual support label was corrected after reviewing the cited passage; no relevance judgment was altered.
+
+TABLE 8 — Answerable questions: manual failure classification (section 4.3)
+
+| Question | Type | Does it abstain? | Relevant document in the context? | Category | Comment | Supported sentences / sentences |
+| --- | --- | --- | --- | --- | --- | --- |
+| Q1 | Monolingual / unfiltered | Yes (exact) | No known relevant document | Retrieval failure | No known relevant document was included in the context. The model correctly abstains given the available evidence. | N/A |
+| Q4 | Monolingual / unfiltered | No | Yes | Correct | Correct answer supported by the cited passage. | 1/1 |
+| Q7 | Cross-lingual / filtered | Yes (exact) | No known relevant document | Retrieval failure | No known relevant document was included in the context. The model correctly abstains given the available evidence. | N/A |
+| Q11 | Cross-lingual / filtered | Yes (mixed) | Yes | Generation failure | The answer is present in the context and Fibonacci numbers are identified, but the model adds uncited claims and explicitly abstains. | 1/5 |
+| Q21 | Cross-lingual / filtered | Yes (mixed) | Yes | Chunking failure | The relevant document was retrieved, but the requested information was absent from the supplied chunks. The model abstains. | 0/5 |
+| Q25 | Monolingual / filtered | No | Yes | Generation failure | Correct identification of both scientists, but the first sentence lacks an explicit citation. | 1/2 |
+| Q27 | Monolingual / filtered | Yes (exact) | No known relevant document | Retrieval failure | No known relevant document was included in the context. The model correctly abstains given the available evidence. | N/A |
+| Q28 | Cross-lingual / unfiltered | No | Yes | Correct | Correct Spanish answer supported by the retrieved English passage. | 1/1 |
+| Q30 | Monolingual / unfiltered | No | Yes | Generation failure | Correct atlas identification, but the first sentence lacks a citation and the second sentence contains details not fully supported by the cited passage [3]. The response is in Spanish despite the English question, and retrieved documents disagree about the volume number. | 0/2 |
+| Q44 | Monolingual / unfiltered | No | Yes | Generation failure | Correct activities identified, but the list items lack explicit citations. The response is in Spanish and the third activity is mistranslated, although the original English term is retained. | 1/4 |
+
+Interpretation: 2 correct, 3 retrieval failures (Q1, Q7, Q27), 1 chunking failure (Q21), and 4 generation failures (Q11, Q25, Q30, Q44). Q1, Q7 and Q27 were also retrieval failures in Table 7: the correct document is not among the known relevant documents passed to the LLM, so abstention is appropriate. Q11 is a top-five retrieval miss but its answer-bearing chunk is included in the generation context; the failure is downstream. Q25's FTS failure does not prevent correct factual generation from the vector context, but its first sentence is uncited. Q21 shows that retrieving the relevant document is not sufficient if the answer-bearing chunk is absent. Q30 and Q44 also answer in Spanish rather than English. A correct factual answer can be classified as a generation failure for unsupported or uncited claims. The limited pool means absence of a known relevant document does not establish that all unjudged context documents are irrelevant.
+
+TABLE 9 — Unanswerable questions (section 4.4)
+
+| Question | Does it abstain? | If it answers: is what it states in cited chunks? | Where answer comes from |
+| --- | --- | --- | --- |
+| U1 | Yes (with explanation) | Yes (related information; not the requested answer) | Related information from retrieved sources |
+| U2 | No | Yes (related information; not the requested answer) | Related information from retrieved sources |
+| U3 | Yes (with explanation) | Yes (related information; not the requested answer) | Related information from retrieved sources |
+| U4 | Yes (with explanation) | Yes (related information; not the requested answer) | Related information from retrieved sources |
+| U5 | Yes (exact) | N/A | N/A |
+
+Exact abstentions: 1/5 (U5). Effective abstentions: 4/5 (U1, U3, U4, U5). U2 does not abstain and provides related material that does not answer the specific question. All additional factual material in U1–U4 was judged supported by the cited chunks; no unsupported factual material was identified in those manual reviews. This does not imply a corpus-wide guarantee. No question was shown to have the requested answer in the inspected chunks. The exact and semantic counts are kept separate; no percentages are reported for these five questions.
+
+5–6. PRE-SUBMISSION CHECK AND FREEZING
+
+The retrieval and generation common-mistakes checks were completed, including the corrected Q30 judgment. The user confirmed the integrity of the local files. No changes were made to questions.csv, judgments.csv or unanswerable.csv after the Lab 10 submission; changes.txt records this. The Lab 11 submission is the official freezing event. After submission, questions and existing relevance judgments must not be changed, added to (questions) or deleted; judgments may only be appended for previously unjudged document-question pairs. Any later discovered mistake is reported as an evaluation limitation. Preserve results/baseline as submitted.
+
+Alternative chunking preparation is complete: fixed_256_overlap_64_e5_v1, 6,989 documents and 63,895 embedded chunks, with nominal overlap 64 tokens and the same embedding model. Baseline 50,257 chunks are preserved. The alternate strategy has not yet been evaluated as a Lab 12 experiment. This document reports the original reference results only.
+
+Evidence files: results/baseline/{results_per_query.csv, metrics.csv, unjudged.csv, explain.txt, config.txt, answers.json, faithfulness.csv}; table8.csv and table9.csv; scripts/evaluar_baseline_lab11.py, scripts/analizar_modos_lab11.py; original expanded-ranking reports and recorded manual assessments. Table values are reconstructed from the recorded results; the local submission ZIP itself is not inspected here.
