@@ -23,7 +23,7 @@ MODEL_NAME = 'intfloat/multilingual-e5-base'
 STRATEGY = 'fixed_256_no_overlap_e5_v1'
 DATABASE = 'bda_wikipedia_v5'
 HNSW_INDEX = 'chunks_embedding_hnsw_cosine_lab9'
-VALID_MODES = {'vector', 'fts', 'hybrid'}
+VALID_MODES = {'vector', 'fts', 'hybrid', 'crosslingual'}
 VALID_BACKENDS = {'exact', 'hnsw'}
 DEFAULT_RRF_K = 60
 _MODEL = None
@@ -200,7 +200,8 @@ def _index_names(explain):
 def retrieve(conn, question: str, *, k=10, mode='hybrid', filters=None,
              vector_backend='exact', candidate_k=50, ef_search=20,
              iterative_scan='off', rrf_k=DEFAULT_RRF_K,
-             query_vector=None, explain=False, require_hnsw=False, fts_policy='strict'):
+             query_vector=None, explain=False, require_hnsw=False, fts_policy='strict',
+             query_language=None):
     """Devuelve chunks con document_id, source_url y score; opcionalmente EXPLAIN.
 
     La búsqueda exacta se fuerza mediante SET LOCAL dentro de la misma transacción.
@@ -208,6 +209,14 @@ def retrieve(conn, question: str, *, k=10, mode='hybrid', filters=None,
     """
     if not isinstance(question,str) or not question.strip():
         raise ValueError('Pregunta vacía')
+    # LAB12_CROSSLINGUAL_DISPATCH_V1
+    if mode == 'crosslingual':
+        from crosslingual_lab12 import retrieve_crosslingual
+        return retrieve_crosslingual(
+            conn, question, k=k, filters=filters, vector_backend=vector_backend,
+            candidate_k=candidate_k, ef_search=ef_search, iterative_scan=iterative_scan,
+            rrf_k=rrf_k, query_vector=query_vector, explain=explain,
+            require_hnsw=require_hnsw, fts_policy=fts_policy, query_language=query_language)
     filters = _validate(k, mode, vector_backend, candidate_k, ef_search, rrf_k, filters, iterative_scan)
     if query_vector is not None and mode == 'fts':
         raise ValueError('FTS no acepta un embedding de consulta')
